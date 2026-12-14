@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Classroom, Consultation, Student, Teacher
+
+admin.site.register([Teacher, Classroom, Consultation, Student])

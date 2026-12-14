@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>FAQ</title>
+</head>
+<body>
+    <h1>Запись на консультацию</h1>
+    {% if user.is_authenticated %}
+      <p>Вы вошли как {{ user.username }}{% if user.student %}, {{ user.student.class_num }} класс{% endif %}.</p>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}<button type="submit">Выйти</button>
+      </form>
+    {% else %}
+      <a href="{% url 'register' %}">Регистрация</a>
+      <a href="{% url 'login' %}">Войти</a>
+    {% endif %}
+
+    {% for message in messages %}
+      <p role="status">{{ message }}</p>
+    {% endfor %}
+
+    <table>
+      <thead>
+        <tr>
+          <th>Предмет</th><th>Учитель</th><th>Класс</th>
+          <th>Аудитория</th><th>Дата и время</th><th>Бронирование</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for consultation in consultations %}
+          <tr>
+            <td>{{ consultation.subject }}</td>
+            <td>{{ consultation.teacher }}</td>
+            <td>{{ consultation.class_num }}</td>
+            <td>{{ consultation.classroom }}</td>
+            <td>{{ consultation.starts_at|date:"d.m.Y H:i" }}</td>
+            <td>
+              {% if consultation.is_booked %}
+                {{ consultation.booked_by.username|default:"Бронь без пользователя" }}
+              {% elif user.is_authenticated %}
+                <form method="post" action="{% url 'book_consultation' consultation.pk %}">
+                  {% csrf_token %}
+                  <button type="submit">Забронировать</button>
+                </form>
+              {% else %}
+                <a href="{% url 'login' %}">Войдите для записи</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">Пока нет консультаций.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+</body>
+</html>
